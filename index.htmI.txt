@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C4Ai - Next Generation AI Platform</title>
+    <meta name="description" content="C4Ai - Advanced AI platform for chat, image generation, video creation, and animation">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                        },
+                        dark: {
+                            900: '#0a0a0f',
+                            800: '#12121a',
+                            700: '#1a1a2e',
+                            600: '#252542',
+                            500: '#32325a',
+                        }
+                    },
+                    animation: {
+                        'gradient': 'gradient 8s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #32325a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a4a7a;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(26, 26, 46, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-strong {
+            background: rgba(18, 18, 26, 0.9);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-text-cyan {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Mesh Gradient Background */
+        .mesh-gradient {
+            background: 
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                #0a0a0f;
+        }
+        
+        /* Animated Border */
+        .animated-border {
+            position: relative;
+            background: linear-gradient(#1a1a2e, #1a1a2e) padding-box,
+                        linear-gradient(135deg, #38bdf8, #8b5cf6, #ec4899) border-box;
+            border: 2px solid transparent;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #38bdf8;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Typing Indicator */
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #38bdf8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Card Hover */
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -15px rgba(139, 92, 246, 0.3);
+        }
+        
+        /* Input Focus */
+        .input-focus:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        /* Sidebar Transition */
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        /* Code Block */
+        .code-block {
+            background: #0d0d15;
+            border: 1px solid #252542;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-track {
+            background: #252542;
+            height: 6px;
+            border-radius: 3px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #38bdf8;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        
+        /* Hide scrollbar for chat */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Image Grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        /* Modal */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+        }
+        
+        /* Particle Canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .image-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 0.75rem;
+            }
+        }
+        
+        /* Selection color */
+        ::selection {
+            background: rgba(56, 189, 248, 0.3);
+            color: white;
+        }
+        
+        /* Smooth page transitions */
+        .page-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .page-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 font-sans antialiased overflow-x-hidden">
+
+    <!-- Particle Background -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="glass-strong border-b border-white/5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Logo -->
+                    <a href="#" onclick="app.navigate('home')" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-bolt text-white text-lg"></i>
+                        </div>
+                        <span class="font-display font-bold text-2xl gradient-text">C4Ai</span>
+                    </a>
+
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex items-center gap-1">
+                        <button onclick="app.navigate('home')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="home">Home</button>
+                        <button onclick="app.navigate('chat')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="chat">Chat AI</button>
+                        <button onclick="app.navigate('image')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="image">Images</button>
+                        <button onclick="app.navigate('video')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="video">Video</button>
+                        <button onclick="app.navigate('animate')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="animate">Animate</button>
+                        <button onclick="app.navigate('pricing')" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all" data-page="pricing">Pricing</button>
+                    </div>
+
+                    <!-- Right Side -->
+                    <div class="flex items-center gap-3">
+                        <!-- Credits Display (when logged in) -->
+                        <div id="credits-display" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-accent-purple/10 border border-accent-purple/20">
+                            <i class="fas fa-coins text-accent-purple text-sm"></i>
+                            <span id="user-credits" class="text-sm font-semibold text-accent-purple">0</span>
+                        </div>
+
+                        <!-- Auth Buttons -->
+                        <div id="auth-buttons" class="hidden md:flex items-center gap-2">
+                            <button onclick="app.openAuth('login')" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors">Sign In</button>
+                            <button onclick="app.openAuth('register')" class="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-primary-600 to-accent-purple hover:from-primary-500 hover:to-accent-purple text-white transition-all shadow-lg shadow-primary-500/25">Get Started</button>
+                        </div>
+
+                        <!-- User Menu (when logged in) -->
+                        <div id="user-menu" class="hidden relative">
+                            <button onclick="app.toggleUserMenu()" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center text-white font-bold text-sm" id="user-avatar">U</div>
+                                <span class="text-sm font-medium hidden lg:block" id="user-name">User</span>
+                                <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                            </button>
+                            <div id="user-dropdown" class="hidden absolute right-0 top-full mt-2 w-56 glass-strong rounded-xl border border-white/10 shadow-2xl overflow-hidden">
+                                <div class="p-4 border-b border-white/5">
+                                    <p class="text-sm font-semibold" id="dropdown-name">User Name</p>
+                                    <p class="text-xs text-gray-400" id="dropdown-email">user@email.com</p>
+                                </div>
+                                <div class="p-2">
+                                    <button onclick="app.navigate('dashboard')" class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+                                        <i class="fas fa-grid-2 mr-2"></i>Dashboard
+                                    </button>
+                                    <button onclick="app.navigate('settings')" class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+                                        <i class="fas fa-cog mr-2"></i>Settings
+                                    </button>
+                                    <button onclick="app.navigate('billing')" class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+                                        <i class="fas fa-credit-card mr-2"></i>Billing
+                                    </button>
+                                </div>
+                                <div class="p-2 border-t border-white/5">
+                                    <button onclick="app.logout()" class="w-full text-left px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors">
+                                        <i class="fas fa-sign-out-alt mr-2"></i>Sign Out
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Menu Button -->
+                        <button onclick="app.toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass-strong border-b border-white/5">
+            <div class="px-4 py-4 space-y-2">
+                <button onclick="app.navigate('home')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Home</button>
+                <button onclick="app.navigate('chat')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Chat AI</button>
+                <button onclick="app.navigate('image')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Image Generation</button>
+                <button onclick="app.navigate('video')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Video Generation</button>
+                <button onclick="app.navigate('animate')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Image Animation</button>
+                <button onclick="app.navigate('pricing')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Pricing</button>
+                <div class="pt-2 border-t border-white/5 flex flex-col gap-2" id="mobile-auth-buttons">
+                    <button onclick="app.openAuth('login')" class="w-full px-4 py-3 rounded-lg text-center text-gray-300 hover:bg-white/5 transition-colors">Sign In</button>
+                    <button onclick="app.openAuth('register')" class="w-full px-4 py-3 rounded-lg text-center bg-gradient-to-r from-primary-600 to-accent-purple text-white font-medium">Get Started</button>
+                </div>
+                <div class="hidden pt-2 border-t border-white/5" id="mobile-user-menu">
+                    <button onclick="app.logout()" class="w-full px-4 py-3 rounded-lg text-center text-red-400 hover:bg-red-500/10 transition-colors">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="main-content" class="relative z-10 pt-16 min-h-screen">
+        
+        <!-- ==================== HOME PAGE ==================== -->
+        <section id="page-home" class="page-section">
+            <!-- Hero Section -->
+            <div class="relative overflow-hidden">
+                <div class="mesh-gradient min-h-[90vh] flex items-center">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+                        <div class="text-center max-w-4xl mx-auto">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 animate-float">
+                                <span class="w-2 h-2 rounded-full bg-accent-emerald animate-pulse"></span>
+                                <span class="text-sm text-gray-300">AI Platform v2.0 is now live</span>
+                            </div>
+                            
+                            <h1 class="font-display font-bold text-5xl md:text-7xl lg:text-8xl leading-tight mb-6">
+                                <span class="block text-white">Create with</span>
+                                <span class="gradient-text">Intelligence</span>
+                            </h1>
+                            
+                            <p class="text-xl md:text-2xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                                Generate stunning images, videos, and animations with the power of advanced AI. Your creative vision, amplified.
+                            </p>
+                            
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                                <button onclick="app.navigate('chat')" class="group px-8 py-4 rounded-2xl bg-gradient-to-r from-primary-600 to-accent-purple text-white font-semibold text-lg hover:shadow-2xl hover:shadow-primary-500/25 transition-all hover:scale-105 flex items-center gap-3">
+                                    <span>Start Creating</span>
+                                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                                <button onclick="app.navigate('pricing')" class="px-8 py-4 rounded-2xl border border-white/10 text-white font-semibold text-lg hover:bg-white/5 transition-all flex items-center gap-3">
+                                    <i class="fas fa-play-circle"></i>
+                                    <span>View Pricing</span>
+                                </button>
+                            </div>
+
+                            <!-- Stats -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+                                <div class="glass rounded-2xl p-6">
+                                    <div class="text-3xl font-bold gradient-text mb-1">10M+</div>
+                                    <div class="text-sm text-gray-400">Images Generated</div>
+                                </div>
+                                <div class="glass rounded-2xl p-6">
+                                    <div class="text-3xl font-bold gradient-text-cyan mb-1">500K+</div>
+                                    <div class="text-sm text-gray-400">Active Users</div>
+                                </div>
+                                <div class="glass rounded-2xl p-6">
+                                    <div class="text-3xl font-bold text-accent-emerald mb-1">50+</div>
+                                    <div class="text-sm text-gray-400">AI Models</div>
+                                </div>
+                                <div class="glass rounded-2xl p-6">
+                                    <div class="text-3xl font-bold text-accent-pink mb-1">99.9%</div>
+                                    <div class="text-sm text-gray-400">Uptime</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decorative Elements -->
+                    <div class="absolute top-1/4 left-10 w-72 h-72 bg-primary-500/20 rounded-full blur-3xl animate-pulse-slow"></div>
+                    <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-accent-purple/20 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="py-24 bg-dark-900">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="font-display font-bold text-4xl md:text-5xl text-white mb-4">Powerful AI Tools</h2>
+                        <p class="text-gray-400 text-lg max-w-2xl mx-auto">Everything you need to bring your creative ideas to life</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Chat AI -->
+                        <div class="glass rounded-2xl p-8 card-hover group cursor-pointer" onclick="app.navigate('chat')">
+                            <div class="w-14 h-14 rounded-2xl bg-primary-500/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-comments text-2xl text-primary-400"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-3">Chat AI</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Engage in intelligent conversations with advanced language models. Get answers, write code, and brainstorm ideas.</p>
+                        </div>
+
+                        <!-- Image Generation -->
+                        <div class="glass rounded-2xl p-8 card-hover group cursor-pointer" onclick="app.navigate('image')">
+                            <div class="w-14 h-14 rounded-2xl bg-accent-purple/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-image text-2xl text-accent-purple"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-3">Image Generation</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Create stunning visuals from text descriptions. Multiple styles, high resolution, and instant results.</p>
+                        </div>
+
+                        <!-- Video Generation -->
+                        <div class="glass rounded-2xl p-8 card-hover group cursor-pointer" onclick="app.navigate('video')">
+                            <div class="w-14 h-14 rounded-2xl bg-accent-pink/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-video text-2xl text-accent-pink"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-3">Video Creation</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Generate professional videos from prompts. Perfect for marketing, social media, and creative projects.</p>
+                        </div>
+
+                        <!-- Animation -->
+                        <div class="glass rounded-2xl p-8 card-hover group cursor-pointer" onclick="app.navigate('animate')">
+                            <div class="w-14 h-14 rounded-2xl bg-accent-cyan/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-film text-2xl text-accent-cyan"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white mb-3">Image Animation</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Bring static images to life with AI-powered animation. Create mesmerizing motion from a single frame.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="py-24 bg-dark-800 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-dark-900 via-transparent to-dark-900"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="text-center mb-16">
+                        <h2 class="font-display font-bold text-4xl md:text-5xl text-white mb-4">How It Works</h2>
+                        <p class="text-gray-400 text-lg">Three simple steps to AI-powered creation</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="relative">
+                            <div class="glass rounded-2xl p-8 text-center relative z-10">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold text-white">1</div>
+                                <h3 class="font-display font-bold text-xl text-white mb-3">Describe Your Vision</h3>
+                                <p class="text-gray-400">Enter a detailed prompt describing what you want to create. The more specific, the better the results.</p>
+                            </div>
+                            <div class="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gradient-to-r from-primary-500 to-transparent"></div>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="glass rounded-2xl p-8 text-center relative z-10">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-accent-purple to-accent-pink flex items-center justify-center mx-auto mb-6 text-2xl font-bold text-white">2</div>
+                                <h3 class="font-display font-bold text-xl text-white mb-3">AI Processing</h3>
+                                <p class="text-gray-400">Our advanced AI models process your request using state-of-the-art neural networks and algorithms.</p>
+                            </div>
+                            <div class="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gradient-to-r from-accent-purple to-transparent"></div>
+                        </div>
+                        
+                        <div>
+                            <div class="glass rounded-2xl p-8 text-center">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-accent-emerald to-accent-cyan flex items-center justify-center mx-auto mb-6 text-2xl font-bold text-white">3</div>
+                                <h3 class="font-display font-bold text-xl text-white mb-3">Download & Share</h3>
+                                <p class="text-gray-400">Get your creation in seconds. Download in high quality or share directly to your favorite platforms.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="py-24 bg-dark-900">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="glass rounded-3xl p-12 md:p-16 text-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary-500/10 via-accent-purple/10 to-accent-pink/10"></div>
+                        <div class="relative z-10">
+                            <h2 class="font-display font-bold text-4xl md:text-5xl text-white mb-6">Ready to Start Creating?</h2>
+                            <p class="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">Join thousands of creators using C4Ai to bring their ideas to life. Get started for free today.</p>
+                            <button onclick="app.openAuth('register')" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-primary-600 to-accent-purple text-white font-semibold text-lg hover:shadow-2xl hover:shadow-primary-500/25 transition-all hover:scale-105">
+                                Create Free Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CHAT AI PAGE ==================== -->
+        <section id="page-chat" class="page-section hidden h-[calc(100vh-64px)]">
+            <div class="flex h-full">
+                <!-- Sidebar -->
+                <div id="chat-sidebar" class="hidden md:flex w-80 glass-strong border-r border-white/5 flex-col">
+                    <div class="p-4 border-b border-white/5">
+                        <button onclick="chatManager.newChat()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-primary-600 to-accent-purple text-white font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            <span>New Chat</span>
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-3 space-y-1" id="chat-history-list">
+                        <!-- Chat history items will be inserted here -->
+                    </div>
+                    <div class="p-4 border-t border-white/5">
+                        <button onclick="app.navigate('settings')" class="w-full py-2 px-4 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-3 text-sm">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Chat Area -->
+                <div class="flex-1 flex flex-col bg-dark-900/50">
+                    <!-- Chat Header -->
+                    <div class="glass border-b border-white/5 px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <button onclick="chatManager.toggleSidebar()" class="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors">
+                                <i class="fas fa-bars"></i>
+                            </button>
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center">
+                                <i class="fas fa-robot text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-white">C4Ai Assistant</h3>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-accent-emerald animate-pulse"></span>
+                                    <span class="text-xs text-gray-400">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="chat-model" class="bg-dark-700 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300 focus:outline-none focus:border-primary-500">
+                                <option value="gpt-4">GPT-4</option>
+                                <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                                <option value="claude-3">Claude 3</option>
+                                <option value="claude-3-opus">Claude 3 Opus</option>
+                            </select>
+                            <button onclick="chatManager.clearChat()" class="p-2 rounded-lg hover:bg-white/5 text-gray-400 hover:text-red-400 transition-colors" title="Clear chat">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Messages Area -->
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scroll-smooth">
+                        <!-- Welcome Message -->
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-white"></i>
+                            </div>
+                            <div class="glass rounded-2xl rounded-tl-sm p-5 max-w-3xl">
+                                <p class="text-gray-200 leading-relaxed">Hello! I'm C4Ai Assistant. I can help you with:</p>
+                                <ul class="mt-3 space-y-1.5 text-gray-400 text-sm">
+                                    <li class="flex items-center gap-2"><i class="fas fa-check text-primary-400 text-xs"></i> Writing and editing content</li>
+                                    <li class="flex items-center gap-2"><i class="fas fa-check text-primary-400 text-xs"></i> Coding and debugging</li>
+                                    <li class="flex items-center gap-2"><i class="fas fa-check text-primary-400 text-xs"></i> Analysis and research</li>
+                                    <li class="flex items-center gap-2"><i class="fas fa-check text-primary-400 text-xs"></i> Creative brainstorming</li>
+                                </ul>
+                                <p class="mt-3 text-gray-300">What would you like to work on today?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="hidden px-6 pb-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center">
+                                <i class="fas fa-robot text-white text-xs"></i>
+                            </div>
+                            <div class="flex gap-1">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="glass border-t border-white/5 p-4 md:p-6">
+                        <div class="max-w-4xl mx-auto relative">
+                            <textarea id="chat-input" rows="1" placeholder="Type your message..." 
+                                class="w-full bg-dark-700 border border-white/10 rounded-2xl pl-5 pr-14 py-4 text-gray-200 placeholder-gray-500 resize-none input-focus transition-all"
+                                onkeydown="chatManager.handleKeyDown(event)"></textarea>
+                            <button onclick="chatManager.sendMessage()" id="send-btn" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gradient-to-r from-primary-600 to-accent-purple text-white flex items-center justify-center hover:shadow-lg hover:shadow-primary-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i class="fas fa-paper-plane text-sm"></i>
+                            </button>
+                        </div>
+                        <p class="text-center text-xs text-gray-500 mt-2">C4Ai may produce inaccurate information. Verify important information.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== IMAGE GENERATION PAGE ==================== -->
+        <section id="page-image" class="page-section hidden min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-4xl text-white mb-2">Image Generation</h1>
+                    <p class="text-gray-400">Create stunning images from text descriptions</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Controls Panel -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="glass rounded-2xl p-6 space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Prompt</label>
+                                <textarea id="image-prompt" rows="4" placeholder="A futuristic city at sunset with flying cars and neon lights..." 
+                                    class="w-full bg-dark-700 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 input-focus resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Negative Prompt</label>
+                                <textarea id="image-negative" rows="2" placeholder="What to avoid..." 
+                                    class="w-full bg-dark-700 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 input-focus resize-none"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Model</label>
+                                    <select id="image-model" class="w-full bg-dark-700 border border-white/10 rounded-xl p-3 text-gray-200 input-focus">
+                                        <option value="sd-xl">Stable Diffusion XL</option>
+                                        <option value="dall-e-3">DALL-E 3</option>
+                                        <option value="midjourney">Midjourney V6</option>
+                                        <option value="realistic">Realistic Vision</option>
+                                        <option value="anime">Anime Diffusion</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Aspect Ratio</label>
+                                    <select id="image-ratio" class="w-full bg-dark-700 border border-white/10 rounded-xl p-3 text-gray-200 input-focus">
+                                        <option value="1:1">1:1 Square</option>
+                                        <option value="16:9">16:9 Widescreen</option>
+                                        <option value="9:16">9:16 Portrait</option>
+                                        <option value="4:3">4:3 Standard</option>
+                                        <option value="3:2">3:2 Photo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-300">CFG Scale</label>
+                                    <span id="cfg-value" class="text-sm text-primary-400">7.5</span>
+                                </div>
+                                <input type="range" id="image-cfg" min="1" max="20" step="0.5" value="7.5" 
+                                    class="w-full" oninput="document.getElementById('cfg-value').textContent = this.value">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-300">Steps</label>
+                                    <span id="steps-value" class="text-sm text-primary-400">30</span>
+                                </div>
+                                <input type="range" id="image-steps" min="10" max="50" step="1" value="30" 
+                                    class="w-full" oninput="document.getElementById('steps-value').textContent = this.value">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-300">Seed</label>
+                                    <button onclick="document.getElementById('image-seed').value = Math.floor(Math.random() * 999999)" class="text-xs text-primary-400 hover:text-primary-300">Randomize</button>
+                                </div>
+                                <input type="number" id="image-seed" value="-1" 
+                                    class="w-full bg-dark-700 border border-white/10 rounded-xl p-3 text-gray-200 input-focus">
+                            </div>
+
+                            <button onclick="imageGen.generate()" id="generate-image-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-primary-600 to-accent-purple text-white font-semibold hover:shadow-lg hover:shadow-primary-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                                <span>Generate Image</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Area -->
+                    <div class="lg:col-span-2">
+                        <div id="image-results" class="space-y-6">
+                            <!-- Empty State -->
+                            <div id="image-empty" class="glass rounded-2xl p-16 text-center">
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-primary-500/20 to-accent-purple/20 flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-image text-4xl text-primary-400"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Ready to Create</h3>
+                                <p class="text-gray-400 max-w-md mx-auto">Enter a prompt and configure settings to generate your first AI image</p>
+                            </div>
+
+                            <!-- Loading State -->
+                            <div id="image-loading" class="hidden glass rounded-2xl p-16 text-center">
+                                <div class="relative w-24 h-24 mx-auto mb-6">
+                                    <div class="absolute inset-0 rounded-full border-4 border-dark-600"></div>
+                                    <div class="absolute inset-0 rounded-full border-4 border-t-primary-500 border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+                                    <div class="absolute inset-4 rounded-full bg-gradient-to-br from-primary-500/20 to-accent-purple/20 flex items-center justify-center">
+                                        <i class="fas fa-wand-magic-sparkles text-2xl text-primary-400 animate-pulse"></i>
+                                    </div>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Generating...</h3>
+                                <p class="text-gray-400" id="image-status">Initializing AI model...</p>
+                                <div class="mt-6 max-w-xs mx-auto bg-dark-700 rounded-full h-2 overflow-hidden">
+                                    <div id="image-progress" class="h-full bg-gradient-to-r from-primary-500 to-accent-purple rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Results Grid -->
+                            <div id="image-grid" class="image-grid hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIDEO GENERATION PAGE ==================== -->
+        <section id="page-video" class="page-section hidden min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-4xl text-white mb-2">Video Generation</h1>
+                    <p class="text-gray-400">Create AI-powered videos from text or images</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Controls -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="glass rounded-2xl p-6 space-y-6">
+                            <!-- Mode Toggle -->
+                            <div class="flex p-1 bg-dark-700 rounded-xl">
+                                <button onclick="videoGen.setMode('text')" id="video-mode-text" class="flex-1 py-2 rounded-lg text-sm font-medium bg-primary-600 text-white transition-all">Text to Video</button>
+                                <button onclick="videoGen.setMode('image')" id="video-mode-image" class="flex-1 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition-all">Image to Video</button>
+                            </div>
+
+                            <div id="video-text-input">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Video Prompt</label>
+                                <textarea id="video-prompt" rows="4" placeholder="A serene ocean waves crashing on a tropical beach at golden hour..." 
+                                    class="w-full bg-dark-700 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 input-focus resize-none"></textarea>
+                            </div>
+
+                            <div id="video-image-input" class="hidden">
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Source Image</label>
+                                <div class="border-2 border-dashed border-white/10 rounded-xl p-8 text-center hover:border-primary-500/50 transition-colors cursor-pointer" onclick="document.getElementById('video-image-upload').click()">
+                                    <i class="fas fa-cloud-upload-alt text-3xl text-gray-500 mb-3"></i>
+                                    <p class="text-sm text-gray-400">Click to upload or drag and drop</p>
+                                    <p class="text-xs text-gray-500 mt-1">PNG, JPG up to 10MB</p>
+                                </div>
+                                <input type="file" id="video-image-upload" accept="image/*" class="hidden" onchange="videoGen.handleImageUpload(event)">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
+                                    <select id="video-duration" class="w-full bg-dark-700 border border-white/10 rounded-xl p-3 text-gray-200 input-focus">
+                                        <option value="4">4 seconds</option>
+                                        <option value="8">8 seconds</option>
+                                        <option value="16">16 seconds</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Quality</label>
+                                    <select id="video-quality" class="w-full bg-dark-700 border border-white/10 rounded-xl p-3 text-gray-200 input-focus">
+                                        <option value="720">720p HD</option>
+                                        <option value="1080">1080p FHD</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Motion Strength</label>
+                                <input type="range" id="video-motion" min="1" max="10" value="5" class="w-full">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>Subtle</span>
+                                    <span>Dynamic</span>
+                                </div>
+                            </div>
+
+                            <button onclick="videoGen.generate()" id="generate-video-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent-pink to-accent-purple text-white font-semibold hover:shadow-lg hover:shadow-accent-pink/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                                <i class="fas fa-film"></i>
+                                <span>Generate Video</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Area -->
+                    <div class="lg:col-span-2">
+                        <div id="video-results" class="space-y-6">
+                            <div id="video-empty" class="glass rounded-2xl p-16 text-center">
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-accent-pink/20 to-accent-purple/20 flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-film text-4xl text-accent-pink"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Create Your First Video</h3>
+                                <p class="text-gray-400 max-w-md mx-auto">Describe a scene or upload an image to generate an AI video</p>
+                            </div>
+
+                            <div id="video-loading" class="hidden glass rounded-2xl p-16 text-center">
+                                <div class="relative w-24 h-24 mx-auto mb-6">
+                                    <div class="absolute inset-0 rounded-full border-4 border-dark-600"></div>
+                                    <div class="absolute inset-0 rounded-full border-4 border-t-accent-pink border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+                                    <i class="fas fa-film absolute inset-0 flex items-center justify-center text-2xl text-accent-pink"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Generating Video...</h3>
+                                <p class="text-gray-400" id="video-status">Preparing generation pipeline...</p>
+                                <div class="mt-6 max-w-xs mx-auto bg-dark-700 rounded-full h-2 overflow-hidden">
+                                    <div id="video-progress" class="h-full bg-gradient-to-r from-accent-pink to-accent-purple rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div id="video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== IMAGE ANIMATION PAGE ==================== -->
+        <section id="page-animate" class="page-section hidden min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-4xl text-white mb-2">Image Animation</h1>
+                    <p class="text-gray-400">Bring static images to life with AI motion</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Upload & Controls -->
+                    <div class="space-y-6">
+                        <div class="glass rounded-2xl p-6">
+                            <div id="animate-upload-area" class="border-2 border-dashed border-white/10 rounded-xl p-12 text-center hover:border-accent-cyan/50 transition-colors cursor-pointer" onclick="document.getElementById('animate-image-upload').click()">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-accent-cyan/20 to-primary-500/20 flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-cloud-upload-alt text-3xl text-accent-cyan"></i>
+                                </div>
+                                <h3 class="font-semibold text-white mb-2">Upload an Image</h3>
+                                <p class="text-sm text-gray-400 mb-4">Click to browse or drag and drop</p>
+                                <p class="text-xs text-gray-500">Supports JPG, PNG, WebP up to 10MB</p>
+                            </div>
+                            <input type="file" id="animate-image-upload" accept="image/*" class="hidden" onchange="animateGen.handleUpload(event)">
+
+                            <div id="animate-preview" class="hidden mt-6">
+                                <img id="animate-preview-img" src="" alt="Preview" class="w-full rounded-xl border border-white/10">
+                                <button onclick="animateGen.clearUpload()" class="mt-3 text-sm text-red-400 hover:text-red-300 flex items-center gap-1">
+                                    <i class="fas fa-times"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-2xl p-6 space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Animation Type</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="animateGen.setType('zoom')" class="animate-type-btn p-4 rounded-xl border border-white/10 hover:border-accent-cyan/50 transition-all text-center active" data-type="zoom">
+                                        <i class="fas fa-search-plus text-2xl text-accent-cyan mb-2"></i>
+                                        <p class="text-sm font-medium text-white">Zoom</p>
+                                    </button>
+                                    <button onclick="animateGen.setType('pan')" class="animate-type-btn p-4 rounded-xl border border-white/10 hover:border-accent-cyan/50 transition-all text-center" data-type="pan">
+                                        <i class="fas fa-arrows-alt-h text-2xl text-accent-cyan mb-2"></i>
+                                        <p class="text-sm font-medium text-white">Pan</p>
+                                    </button>
+                                    <button onclick="animateGen.setType('orbit')" class="animate-type-btn p-4 rounded-xl border border-white/10 hover:border-accent-cyan/50 transition-all text-center" data-type="orbit">
+                                        <i class="fas fa-sync-alt text-2xl text-accent-cyan mb-2"></i>
+                                        <p class="text-sm font-medium text-white">Orbit</p>
+                                    </button>
+                                    <button onclick="animateGen.setType('parallax')" class="animate-type-btn p-4 rounded-xl border border-white/10 hover:border-accent-cyan/50 transition-all text-center" data-type="parallax">
+                                        <i class="fas fa-layer-group text-2xl text-accent-cyan mb-2"></i>
+                                        <p class="text-sm font-medium text-white">Parallax</p>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Animation Prompt</label>
+                                <textarea id="animate-prompt" rows="3" placeholder="Describe the motion (optional)..." 
+                                    class="w-full bg-dark-700 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 input-focus resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-300">Duration</label>
+                                    <span id="animate-duration-value" class="text-sm text-accent-cyan">3s</span>
+                                </div>
+                                <input type="range" id="animate-duration" min="1" max="10" value="3" 
+                                    class="w-full" oninput="document.getElementById('animate-duration-value').textContent = this.value + 's'">
+                            </div>
+
+                            <button onclick="animateGen.generate()" id="generate-animate-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent-cyan to-primary-600 text-white font-semibold hover:shadow-lg hover:shadow-accent-cyan/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                                <i class="fas fa-magic"></i>
+                                <span>Animate Image</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div>
+                        <div id="animate-results" class="space-y-6">
+                            <div id="animate-empty" class="glass rounded-2xl p-16 text-center h-full flex flex-col items-center justify-center">
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-accent-cyan/20 to-primary-500/20 flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-film text-4xl text-accent-cyan"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Ready to Animate</h3>
+                                <p class="text-gray-400 max-w-md mx-auto">Upload an image and choose animation settings to bring it to life</p>
+                            </div>
+
+                            <div id="animate-loading" class="hidden glass rounded-2xl p-16 text-center">
+                                <div class="relative w-24 h-24 mx-auto mb-6">
+                                    <div class="absolute inset-0 rounded-full border-4 border-dark-600"></div>
+                                    <div class="absolute inset-0 rounded-full border-4 border-t-accent-cyan border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+                                    <i class="fas fa-magic absolute inset-0 flex items-center justify-center text-2xl text-accent-cyan"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-xl text-white mb-2">Animating...</h3>
+                                <p class="text-gray-400">Processing image with AI motion models...</p>
+                            </div>
+
+                            <div id="animate-output" class="hidden glass rounded-2xl p-6">
+                                <video id="animate-video" class="w-full rounded-xl" controls loop></video>
+                                <div class="flex gap-3 mt-4">
+                                    <button onclick="animateGen.download()" class="flex-1 py-3 rounded-xl bg-dark-700 border border-white/10 text-white font-medium hover:bg-dark-600 transition-all flex items-center justify-center gap-2">
+                                        <i class="fas fa-download"></i> Download
+                                    </button>
+                                    <button onclick="animateGen.share()" class="flex-1 py-3 rounded-xl bg-dark-700 border border-white/10 text-white font-medium hover:bg-dark-600 transition-all flex items-center justify-center gap-2">
+                                        <i class="fas fa-share-alt"></i> Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PRICING PAGE ==================== -->
+        <section id="page-pricing" class="page-section hidden min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center mb-16">
+                    <h1 class="font-display font-bold text-5xl text-white mb-4">Simple Pricing</h1>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">Choose the plan that fits your creative needs</p>
+                    
+                    <div class="flex items-center justify-center gap-4 mt-8">
+                        <span class="text-gray-400" id="billing-monthly-label">Monthly</span>
+                        <button onclick="pricing.toggleBilling()" class="relative w-16 h-8 rounded-full bg-dark-700 border border-white/10 transition-colors" id="billing-toggle">
+                            <div class="absolute top-1 left-1 w-6 h-6 rounded-full bg-gradient-to-r from-primary-500 to-accent-purple transition-transform" id="billing-toggle-dot"></div>
+                        </button>
+                        <span class="text-gray-400" id="billing-yearly-label">Yearly <span class="text-accent-emerald text-sm">Save 20%</span></span>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <!-- Free Plan -->
+                    <div class="glass rounded-2xl p-8 card-hover">
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-2xl text-white mb-2">Free</h3>
+                            <p class="text-gray-400 text-sm">Perfect for getting started</p>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-white">$0</span>
+                            <span class="text-gray-400">/month</span>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>50 messages/month</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>10 images/month</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>3 videos/month</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Standard quality</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-500 text-sm">
+                                <i class="fas fa-times"></i>
+                                <span>Priority support</span>
+                            </li>
+                        </ul>
+                        <button onclick="app.openAuth('register')" class="w-full py-3 rounded-xl border border-white/10 text-white font-medium hover:bg-white/5 transition-all">Get Started</button>
+                    </div>
+
+                    <!-- Pro Plan -->
+                    <div class="glass rounded-2xl p-8 card-hover relative border-2 border-primary-500/50">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-primary-500 to-accent-purple text-white text-sm font-medium">
+                            Most Popular
+                        </div>
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-2xl text-white mb-2">Pro</h3>
+                            <p class="text-gray-400 text-sm">For serious creators</p>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-white" id="price-pro">$19</span>
+                            <span class="text-gray-400">/month</span>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Unlimited messages</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>500 images/month</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>50 videos/month</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>HD quality</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Priority support</span>
+                            </li>
+                        </ul>
+                        <button onclick="pricing.subscribe('pro')" class="w-full py-3 rounded-xl bg-gradient-to-r from-primary-600 to-accent-purple text-white font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all">Subscribe Now</button>
+                    </div>
+
+                    <!-- Enterprise Plan -->
+                    <div class="glass rounded-2xl p-8 card-hover">
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-2xl text-white mb-2">Enterprise</h3>
+                            <p class="text-gray-400 text-sm">For teams and businesses</p>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-white" id="price-enterprise">$49</span>
+                            <span class="text-gray-400">/month</span>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Everything in Pro</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Unlimited everything</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>4K quality</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>API access</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm">
+                                <i class="fas fa-check text-accent-emerald"></i>
+                                <span>Dedicated support</span>
+                            </li>
+                        </ul>
+                        <button onclick="pricing.subscribe('enterprise')" class="w-full py-3 rounded-xl border border-white/10 text-white font-medium hover:bg-white/5 transition-all">Contact Sales</button>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="max-w-3xl mx-auto mt-24">
+                    <h2 class="font-display font-bold text-3xl text-white text-center mb-12">Frequently Asked Questions</h2>
+                    <div class="space-y-4" id="faq-container">
+                        <!-- FAQ items will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DASHBOARD PAGE ==================== -->
+        <section id="page-dashboard" class="page-section hidden min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-4xl text-white mb-2">Dashboard</h1>
+                    <p class="text-gray-400">Overview of your AI usage and activity</p>
+                </div>
+
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-primary-500/10 flex items-center justify-center">
+                                <i class="fas fa-comments text-primary-400 text-xl"></i>
+                            </div>
+                            <span class="text-xs text-accent-emerald bg-accent-emerald/10 px-2 py-1 rounded-full">+12%</span>
+                        </div>
+                        <p class="text-3xl font-bold text-white mb-1" id="dash-chat-count">0</p>
+                        <p class="text-sm text-gray-400">Chat Messages</p>
+                    </div>
+                    <div class="glass rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-accent-purple/10 flex items-center justify-center">
+                                <i class="fas fa-image text-accent-purple text-xl"></i>
+                            </div>
+                            <span class="text-xs text-accent-emerald bg-accent-emerald/10 px-2 py-1 rounded-full">+8%</span>
+                        </div>
+                        <p class="text-3xl font-bold text-white mb-1" id="dash-image-count">0</p>
+                        <p class="text-sm text-gray-400">Images Generated</p>
+                    </div>
+                    <div class="glass rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-accent-pink/10 flex items-center justify-center">
+                                <i class="fas fa-video text-accent-pink text-xl"></i>
+                            </div>
+                            <span class="text-xs text-gray-400 bg-gray-700 px-2 py-1 rounded-full">0%</span>
+                        </div>
+                        <p class="text-3xl font-bold text-white mb-1" id="dash-video-count">0</p>
+                        <p class="text-sm text-gray-400">Videos Created</p>
+                    </div>
+                    <div class="glass rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center">
+                                <i class="fas fa-coins text-accent-cyan text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl font-bold text-white mb-1" id="dash-credits">0</p>
+                        <p class="text-sm text-gray-400">Credits Remaining</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Recent Activity -->
+                    <div class="glass rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-xl text-white mb-6">Recent Activity</h3>
+                        <div class="space-y-4" id="recent-activity">
+                            <p class="text-gray-500 text-center py-8">No recent activity</p>
+                        </div>
+                    </div>
+
+                    <!-- Usage Chart -->
+                    <div class="glass rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-xl text-white mb-6">Usage This Month</h3>
+                        <div class="h-64 flex items-end justify-around gap-2" id="usage-chart">
+                            <!-- Bars generated by JS -->
+                        </div>
+                        <div class="flex justify-around mt-4 text-xs text-gray-500">
+                            <span>Chat</span>
+                            <span>Images</span>
+                            <span>Video</span>
+                            <span>Animate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SETTINGS PAGE ==================== -->
+        <section id="page-settings" class="page-section hidden min-h-screen">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="font-display font-bold text-4xl text-white mb-2">Settings</h1>
+                    <p class="text-gray-400">Manage your account preferences</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Profile -->
+                    <div class="glass rounded-2xl p-6">
+                        <h3 class="
